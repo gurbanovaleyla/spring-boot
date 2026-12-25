@@ -3,11 +3,15 @@ package com.example.bookapi.controller;
 import com.example.bookapi.dto.BookRequest;
 import com.example.bookapi.dto.BookResponse;
 import com.example.bookapi.service.BookService;
+
+import java.net.URI;
 import java.util.List;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/api/v1/books")
@@ -24,11 +28,33 @@ public class BookController {
         return bookService.findAll();
     }
 
-    // TODO 1: answer POST requests, and respond with status 201 CREATED
+    @GetMapping("/{id}")
+    public ResponseEntity<BookResponse> findById(@PathVariable Long id) {
+        return bookService.findById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public BookResponse create(@Valid @RequestBody BookRequest request) {
-        // TODO 3: hand the request to the service and return its result
-        return bookService.create(request);
+    public ResponseEntity<BookResponse> create(@Valid @RequestBody BookRequest request) {
+        BookResponse created = bookService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BookResponse> update(
+            @PathVariable Long id, @Valid @RequestBody BookRequest request) {
+        return bookService.update(id, request)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        return bookService.delete(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }
