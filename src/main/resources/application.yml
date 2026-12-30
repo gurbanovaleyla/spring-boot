@@ -1,0 +1,22 @@
+# SETUP: How to connect to H2.
+spring:
+  application:
+    name: book-api
+  datasource:
+    # NEW: The database address. "mem" means it lives in memory only.
+    url: jdbc:h2:mem:bookdb
+    # H2's default user.
+    username: sa
+    password: ""
+  h2:
+    # NEW: A web page to look inside H2 at /h2-console.
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      # NEW: What Hibernate does with the tables on start-up.
+      ddl-auto: create-drop   # dev only: Hibernate builds the tables
+    # NEW: Close the database session when the service ends, not later.
+    open-in-view: false
+    # NEW: Print every SQL statement. Great for learning.
+    show-sql: true
